@@ -1,261 +1,302 @@
-# 注册 AWS 账户：打破"先有鸡还是先有蛋"的困局
+# 创建 IAM User：你的 AWS 日常工作账户
+
+[Extension: com.atlassian.confluence.macro.core/toc]
 
 ## 📋 本节目标
 
-今天我们要注册一个对你职业生涯至关重要的账户——AWS（Amazon Web Services）。这不仅仅是注册一个云服务账户那么简单，这是你进入企业级技术世界的入场券。
+上一节你注册了 AWS 账户并用 Root Account（邮箱）登录。但在企业环境中，没有人会用 Root Account 做日常工作——太危险了。今天我们要创建一个 IAM User，这才是你以后每天登录 AWS 时使用的账户。
 
-读完这篇文档并完成注册，你将：
+读完这篇文档并完成练习，你将：
 
-- 理解为什么 AWS 能帮你打破"没经验找不到工作"的困局
-- 拥有一个属于自己的 AWS 账户
-- 迈出进入企业级技术世界的第一步
+- 理解 AWS 控制台的基本布局和关键概念
+- 了解 IAM 是什么以及为什么需要它
+- 创建一个属于自己的 IAM User
+- 学会如何在忘记密码时重置
 
-## 🎯 为什么 AWS 是打破困局的钥匙？
+## 🎯 为什么要先学这个？
 
-让我先给你讲一个残酷的现实。
+我知道你可能迫不及待想要开始做点"真正的事情"——部署一个网站、调用一个 AI 模型、创建一个数据库。别急，我们先把这个搞定。
 
-### 企业技术的围墙
+**云计算是我们打开新世界的大门。** 上一节我们讲了，AWS 让你用不到 $10 就能获得过去需要几十万美元的企业级技术资源。这扇门太棒了。
 
-想象一下这个场景：你刚毕业，去一家公司面试数据工程师的岗位。面试官问你："你有 Oracle 数据库的使用经验吗？"
+**但是，如果你一开始没有掌握基本的安全措施，那么你的大门将向全世界打开。**
 
-你摇摇头。
+想象一下：你兴冲冲地用 Root Account 登录 AWS，开始学习各种服务。某天你在咖啡厅用公共 WiFi 登录，密码被截获了。黑客拿到你的 Root Account 后，可以：
 
-面试官继续问："那 AWS 的经验呢？用过 Docker 吗？Kubernetes 呢？"
+- 删除你所有的数据和项目
+- 用你的账户挖矿，产生几千美元的账单
+- 甚至删除整个 AWS 账户
 
-你还是摇头。
+这不是危言耸听，这种事情每天都在发生。
 
-面试官叹了口气："我们需要有经验的人，抱歉。"
+**所以，在你开始探索 AWS 的精彩世界之前，我们必须先把"门锁"装好。** 创建 IAM User、设置正确的权限，这就是你的第一道门锁。花 15 分钟做好这件事，可以避免未来无法估量的损失。
 
-你离开后心想："可我怎么可能有经验呢？我连接触这些东西的机会都没有啊！"
+## 🔐 为什么不能用 Root Account 做日常工作？
 
-这就是困局：**没有经验，所以得不到工作；得不到工作，所以无法获得经验。**
+简单来说：**Root Account 权限太大，泄露了就是灾难。**
 
-### 为什么以前这么难？
+Root Account 可以删除整个 AWS 账户、修改账单信息、做任何事情。而 IAM User 的权限是可控的——即使密码泄露，你可以立即禁用它，损失可控。
 
-在云计算出现之前，企业级技术确实是普通人碰不到的：
+这就像银行金库的总管密码（Root Account）和员工工作卡（IAM User）的区别。你不会把总管密码带在身上到处用，对吧？
 
-- Oracle 数据库——企业版授权费从几十万到几百万美元起步
-- 企业级服务器——一台就要几万美元，还需要专门的机房
-- 专业软件——SAP、Salesforce 等企业软件，个人根本买不起
+**企业的标准做法：** Root Account 设置好 MFA 后锁起来，日常工作全部用 IAM User。
 
-所以过去，只有在大公司工作，才能接触到这些技术。新人想学？没门。这就像一道高墙，把大部分人挡在了企业技术的世界之外。
+## 📖 第一步：认识 AWS 控制台
 
-### 云时代改变了一切
+登录 AWS 后，你会看到 Console Home（控制台首页）。在开始创建 IAM User 之前，先花一分钟认识一下这个界面的关键元素。
 
-但现在不同了。AWS 和其他云服务商彻底打破了这道墙：
+![01-create-iam-user.png](media:d21e3b59-9043-4fa2-a963-a43abdf4960c)
 
-**以前：**
+### 顶部搜索栏
 
-- 想用企业级数据库？买 Oracle 授权：$100,000+
-- 想要服务器？购买硬件：$10,000+
-- 想学习？抱歉，买不起
+页面最上方有一个搜索框，这是你找 AWS 服务的主要方式。AWS 有 **400 多个服务**——就像 Google 有邮箱、网盘、文档、表格等多个产品一样，AWS 也有计算、存储、数据库、AI 等各种服务。你不需要记住它们在哪里，直接搜索就行。
 
-**现在：**
+### 右上角：Region（区域）
 
-- 想用企业级数据库？AWS RDS：每小时 $0.017
-- 想要服务器？AWS EC2：每小时 $0.0116
-- 想学习？AWS 免费套餐：一年内大部分服务免费
+你会看到类似 "United States (Ohio)" 或 "US East (N. Virginia)" 的字样。这是你当前所在的 **Region（区域）**。
 
-这意味着什么？**你用不到 10 美元一个月，就能获得跟大公司一样的企业级技术资源！**
+Region 是什么？你可以理解为 AWS 在全球不同地方建的"数据中心群"。比如美国东部有一个，美国西部有一个，东京有一个，新加坡有一个。
 
-### AI 时代的额外福利
+**为什么要分区域？** 为了容灾和就近服务。假设美国东部发生暴风雪，数据中心出问题了，美国西部的服务不受影响，你的生意不会中断。同时，如果你的用户主要在亚洲，把服务部署在东京或新加坡会更快。
 
-在 AI 时代，这个差距变得更小了。我们这个项目主要用 AWS 的 AI 服务（AWS Bedrock），成本有多低呢？
+对于学习来说，选哪个 Region 都可以，但建议选 **US East (N. Virginia)**，因为这个区域功能最全、文档最多。
 
-让我给你算笔账：
+### 右上角：账户信息
 
-- 每次 AI 对话，消耗 token（根据文本长度计费）
-- 一次普通对话（1000 tokens）：大约 $0.001-0.003
-- 一天对话 10 次：大约 $0.01-0.03
-- 一个月：不到 $1
+在最右上角，你会看到三个关键信息：
 
-而且，AWS 的免费套餐对 AI 服务也很慷慨。在我们整个项目的学习过程中，你很可能一分钱都不用花，或者最多花几美元。
+- **Account alias**（账户别名）- 比 12 位数字好记的名字
+- **Account ID**（账户 ID）- 12 位数字，你账户的唯一标识
+- **当前登录用户** - 现在显示的是你的 Root Account 邮箱
 
-**这就是为什么我说：在 AI 时代，你完全可以花点小钱（或者不花钱），在家就能学会企业级技术。** 这会让你跟同龄人拉开巨大的差距。当别人还在纠结"没经验怎么找工作"时，你已经有了实实在在的企业级技术经验。
+### Recently visited（最近访问）
 
-## 📖 开始注册：关于信用卡的疑虑
+中间区域显示你最近用过的 AWS 服务，方便快速访问。
 
-在开始注册之前，我要先解答一个几乎每个学生都会问的问题。
+## 📖 第二步：搜索并进入 IAM
 
-### "需要绑定信用卡？会不会乱扣钱？"
+现在让我们进入 IAM——AWS 的权限管理中心。
 
-是的，注册 AWS 需要绑定信用卡（或借记卡）。我知道你可能会担心，让我一个一个回答这些担忧。
+![02-create-iam-user.png](media:aed365e6-b08e-439b-9124-9d8c0813ac75)
+在顶部搜索栏输入 "IAM"，你会看到搜索结果中出现 **IAM - Manage access to AWS resources**。点击它。
 
-**为什么必须绑定信用卡？**
+### IAM 是什么？
 
-AWS 是"按需付费"（Pay-as-you-go）的模式：你用了多少资源，就付多少钱，没有月费，没有年费。但这需要一个支付方式来结算。
+IAM 的全称是 **Identity and Access Management**，翻译过来就是"身份与访问管理"。
 
-这就像你去自助餐厅，虽然有免费的水果，但餐厅还是需要你先押一张卡，以防你拿了收费的饮料。
+- **Identity（身份）**：谁可以登录？（用户、角色）
+- **Access（访问）**：登录后能做什么？（权限）
+- **Management（管理）**：如何控制这一切？
 
-**会不会乱扣钱？**
+简单说，IAM 就是 AWS 的"门禁系统"——决定谁能进来，进来后能去哪些房间。
 
-不会，原因有三：
+## 📖 第三步：进入 Users 菜单
 
-1. **免费套餐很慷慨** - 我们这个项目用的所有服务，基本都在免费额度内
-2. **可以设置预算警报** - 超过一定金额会自动通知你
-3. **服务需要你主动启用** - 不会自动开启收费服务
+![03-create-iam-user.png](media:59673f2f-d43e-4e09-aaa7-deb819a37622)
+进入 IAM 后，你会看到左侧有一个菜单栏。在 **Access Management** 部分，找到并点击 **Users**。
 
-注册时会扣 $1 验证费用，但这 $1 会在几天内退还给你。这只是为了验证信用卡有效。
+这里会显示当前账户下所有的 IAM User。如果你是新账户，这里应该是空的（或者只有一个之前创建的用户）。
 
-**信用卡安全吗？**
+点击右上角橙色的 **Create user** 按钮，开始创建你的第一个 IAM User。
 
-AWS 是全球最大的云服务商，服务着 Netflix、NASA、Airbnb 等数万家企业。它的安全标准是全球最高等级的。相比之下，你在普通网购平台留信用卡信息的风险可能更高。
+## 📖 第四步：设置用户详情（最关键的一步）
 
-## 🔧 注册步骤详解
+![04-create-iam-user.png](media:965c6ec9-2c1a-4e8c-839c-669be047b5f2)
+这是创建 IAM User 最重要的一步，有几个关键设置需要注意：
 
-好了，了解了这些背景，让我们开始注册。整个过程大约需要 10-15 分钟。
+### User name（用户名）
 
-### 第一步：访问 AWS 官网
+输入你的用户名。**推荐格式：**`` firstname.lastname ``**，全小写。**
 
-打开浏览器，访问 [https://aws.amazon.com/](https://aws.amazon.com/) 
+例如：
 
-点击右上角的 "Create an AWS Account" 或 "创建 AWS 账户"。
+- john.doe
+- san.zhang
+- wei.wang
 
-如果你在注册过程中遇到任何问题，可以参考 AWS 官方的注册教程：[https://aws.amazon.com/resources/create-account/](https://aws.amazon.com/resources/create-account/) 
+**注意：** 用户名中间不能有空格，可以用点（.）或连字符（-）分隔。这是企业中最常见的命名规范，从现在就养成好习惯。
 
-### 第二步：填写基本信息
+### Provide user access to the AWS Management Console
 
-你会看到一个注册表单，需要填写：
+**勾选这个选项！**
 
-- **Root user email address** - 使用你个人的、永久的邮箱（Gmail、Outlook 等）
-- **AWS account name** - 起一个容易识别的名字，比如 "John-Personal" 或 "ZhangSan-Dev"
+这个选项的意思是：要不要给这个用户访问 Console（就是你现在看到的这个网页界面）的权限。
 
-点击 "Verify email address"，AWS 会发送验证码到你的邮箱。去邮箱查收验证码，输入后继续。
+你现在是用 Root Account（邮箱）登录的，看到的是 Console。如果你创建的 IAM User 不勾选这个选项，那这个用户就只能通过代码/命令行访问 AWS，看不到这个网页界面。
 
-然后设置 Root user password——设置一个强密码，**立即保存到 LastPass**。
+我们当然要勾选——你以后要用 IAM User 登录这个界面工作。
 
-### 第三步：选择账户类型（重要！）
-
-这一步非常关键，请仔细阅读。
+### User type（用户类型）
 
 你会看到两个选项：
 
-- Personal（个人）
-- Business（企业）
+- **Specify a user in Identity Center** - 这是企业用的，适合管理大量员工
+- **I want to create an IAM user** - 这是我们要选的
 
-**请选择 Business（企业）！**
+**选择 "I want to create an IAM user"。**
 
-为什么？因为有些 AI 功能的免费额度只对"企业"账户开放。别担心，在美国，一个以你名字命名的个人工作室（比如"张三咨询"）也被视为企业。你完全可以用个人邮箱注册企业账号，这是合法且常见的做法。
+Identity Center 是企业级的身份管理方案，适合有几十上百个员工的公司。我们个人学习用不到，选 IAM user 就好。
 
-### 第四步：填写企业信息
+### Console password（控制台密码）
 
-选择 Business 后，你需要填写一些企业信息。按以下方式填写：
+你会看到两个选项：
 
-- **Organization name**（组织名称）- 填你的名字 + 一个后缀，比如 "John Smith Consulting" 或 "张三工作室"
-- **Phone number** - 你的手机号码
-- **Country or Region** - 选择你所在的国家/地区
-- **Address** - 填写你的真实地址
+- **Autogenerated password** - 系统随机生成密码（企业里管理员给员工分配账号时常用）
+- **Custom password** - 你自己设置密码
 
-**如果被问到行业相关问题：**
+**选择 "Custom password"，然后输入一个你能记住的强密码。**
 
-- **Industry**（行业）- 选择 "Information Technology" 或 "Professional Services"
-- **How will you use AWS?**（你将如何使用 AWS）- 选择 "Development"
+因为这是你自己用的账户，自己设置密码更方便。记得把密码保存到 LastPass！
 
-如果有更详细的问题：
+### Users must create a new password at next sign-in
 
-- **Service industry** - 填写 "Information Systems Industry"
-- **Service content** - 填写 "IT Professional Services"
+**不要勾选这个选项。**
 
-这些信息只是用于 AWS 了解用户构成，不会影响你的账户功能或费用。
+这个选项的意思是"用户下次登录时必须修改密码"。在企业里，管理员给新员工分配账号时会勾选这个，让员工第一次登录后设置自己的密码。
 
-### 第五步：输入信用卡信息
+但这是你自己的账户，你刚刚已经设置了自己的密码，不需要再改一次。
 
-填写信用卡号、过期日期、CVV。信用卡或借记卡都可以。
+设置完成后，点击 **Next** 进入下一步。
 
-系统会扣除 $1 进行验证，几天后会自动退还。
+## 📖 第五步：设置权限
 
-### 第六步：验证身份
+![05-create-iam-user.png](media:24fcbbb5-d4b7-4a11-bd00-b60b0d384f0b)
+这一步决定了你的 IAM User 能做什么。
 
-AWS 会给你的手机发送验证码，或者通过电话自动语音告诉你验证码。输入验证码完成验证。
+### 理解权限的概念
 
-### 第七步：选择支持计划
+在 AWS 中，**权限（Permission）** 就是定义"你能对什么东西，做什么操作"：
 
-你会看到三个选项：
+- **什么东西**：可以是虚拟机（EC2）、数据库（RDS）、存储（S3）、AI 服务（Bedrock）等任何 AWS 资源
+- **什么操作**：创建、删除、修改、查询等
 
-- Basic support - Free（基础支持 - 免费）
-- Developer support（开发者支持 - 收费）
-- Business support（企业支持 - 收费）
+**IAM User 本身是一个"空壳"**——刚创建的 IAM User 什么权限都没有，什么都做不了。你需要把 **Policy（策略）** 附加给它，它才有权限。
 
-**选择 Basic support - Free（基础支持 - 免费）**
+Policy 是什么？Policy 就是一组权限的集合。比如 "AdministratorAccess" 这个 Policy 包含了"对所有资源做所有操作"的权限。
 
-其他计划是给大企业用的，我们不需要。
+### 操作步骤
 
-### 第八步：完成注册
+1. 在 **Permissions options** 中，选择 **Attach policies directly**（直接附加策略）
+2. 在下方的搜索框中输入 "AdministratorAccess"
+3. 在搜索结果中，**勾选 "AdministratorAccess"**（类型显示为 "AWS managed - job function"）
 
-恭喜！你现在有了一个 AWS 账户！
+**为什么选 AdministratorAccess？**
 
-完成后，你会看到一个欢迎页面。点击 "Go to the AWS Management Console" 进入控制台。
+AdministratorAccess 是最高权限，可以做几乎所有事情。对于个人学习和开发，这是最方便的选择——你不会因为权限不足而卡住。
 
-### 第九步：记录你的 AWS 账户号
+**注意：** 虽然 AdministratorAccess 权限很大，但它仍然比 Root Account 安全，因为它**不能**删除 AWS 账户本身、不能修改账单方式。
 
-进入控制台后，点击右上角你的账户名称，会显示一个下拉菜单。你会看到一个 **12 位数字**，这就是你的 AWS Account ID（账户号）。
+在企业中，每个员工的权限会非常精细（比如运维只能管服务器，数据分析师只能读数据库）。但那是进阶话题，我们先不展开。
 
-**重要：记下这个 12 位数字！** 把它保存到 LastPass 的 AWS 条目备注中。这是你账户的唯一标识，在很多场景下会用到。
+设置完成后，点击 **Next** 进入下一步。
 
-### 第十步：保存所有信息到 LastPass
+## 📖 第六步：审核并创建
 
-在 LastPass 中创建一个新条目：
+![06-create-iam-user.png](media:716b2a50-618b-442a-97c6-549033c7aa75)
+这一步是让你确认之前的所有设置。
 
-- **Name**: AWS Root Account
-- **URL**: [https://aws.amazon.com/](https://aws.amazon.com/)
-- **Username**: 你的邮箱
+检查以下信息是否正确：
+
+- **User name**：你设置的用户名（如 john.doe）
+- **Console password type**：Custom password
+- **Require password reset**：No
+- **Permissions summary**：AdministratorAccess
+
+确认无误后，点击 **Create user** 按钮。
+
+## 📖 第七步：保存登录信息（非常重要！）
+
+![07-create-iam-user.png](media:2b1a12ab-e319-4652-9c29-59e5cb5d63e2)
+创建成功后，你会看到一个绿色的成功提示，以及 **Console sign-in details**（控制台登录详情）。
+
+**这个页面的信息非常重要，立即保存！**
+
+你会看到：
+
+- **Console sign-in URL**：IAM User 的专属登录链接，格式类似 `` https://123456789012.signin.aws.amazon.com/console ``
+- **User name**：你刚创建的用户名（如 john.doe）
+- **Console password**：你设置的密码（点击 "Show" 可以查看）
+
+**立即把这些信息保存到 LastPass！**
+
+在 LastPass 中创建一个**新的**条目（不要和 Root Account 混在一起）：
+
+- **Name**: AWS IAM User - john.doe（换成你的用户名）
+- **URL**: 你的 Console sign-in URL
+- **Username**: 你的 IAM 用户名
 - **Password**: 你设置的密码
-- **Notes**:
-    - Account ID: [你的 12 位账户号]
-    - 账户类型: Business
-    - 注册日期: [今天的日期]
-    - 提醒: 这是 Root Account，日常工作不要使用！
+- **Notes**: 这是日常工作账户，有 AdministratorAccess 权限
 
-## 👨‍🏫 导师寄语：$10 能买到的最好投资
+保存完成后，点击 **Return to users list** 返回用户列表。
 
-很多学生问我："花钱学技术值得吗？万一学不会怎么办？"
+## 📖 第八步：了解如何重置密码
 
-让我换个角度回答这个问题。
+![08-create-iam-user.png](media:1226435a-9780-4b58-b7bd-93c714cb7458)
+最后，让我们了解一个重要功能：如果你忘记了 IAM User 的密码怎么办？
 
-### 算一笔账
+在 Users 列表中，点击你刚创建的用户名（如 john.doe），进入用户详情页。
 
-假设你在 AWS 上花了 $10 学习（实际上可能一分钱都不用花）：
+你会看到几个标签页：Permissions、Groups、Tags、**Security credentials**、Last Accessed。
 
-- 你学会了企业级云服务的基本操作
-- 你的简历上可以写"熟悉 AWS"
-- 面试时你能说出真实的使用经验
+点击 **Security credentials** 标签，你会看到：
 
-这 $10 的回报是什么？
+- **Console sign-in**：显示登录链接和密码状态
+- **Manage console access** 按钮：点击这里可以重置密码
 
-一个会 AWS 的候选人，比不会的候选人，起薪可能高 $5,000-10,000/年。就算只高 $5,000，你的投资回报率是 **50,000%**。
+**如果你忘记了 IAM User 的密码：**
 
-世界上没有比这更划算的投资了。
+1. 用 Root Account（邮箱）登录 AWS
+2. 进入 IAM → Users → 点击你的用户名
+3. 在 Security credentials 标签下，点击 "Manage console access"
+4. 选择 "Enable console access" 并设置新密码
 
-### 从"消费者"到"建设者"
+这就是为什么要保护好 Root Account——它是你的"救命稻草"，可以在紧急情况下重置 IAM User 的密码。
 
-还有一个更深层的意义。
+## 👨‍🏫 导师寄语：从今天开始养成正确的习惯
 
-过去，你是技术的**消费者**——用别人做的 APP，访问别人的网站，用别人训练的 AI。
+你可能会想："我只是在学习，有必要分 Root Account 和 IAM User 吗？直接用 Root Account 不是更简单？"
 
-从今天开始，你正在成为技术的**建设者**——你有了自己的云基础设施，你可以部署自己的应用，你可以调用企业级的 AI 服务。
+让我告诉你为什么从现在就要养成正确习惯。
 
-这个身份的转变，比任何具体技能都重要。
+### 习惯一旦形成，很难改变
 
-当你意识到"原来我也可以做这些"的时候，你看世界的眼光会完全不同。你会开始思考："这个产品是怎么做的？我能不能做一个类似的？"
+我见过太多这样的案例：学生时代图省事用 Root Account，工作后继续用，觉得"反正一直都这样"。直到某天出事了——密码泄露、数据丢失、甚至被开除。
 
-这种思维方式，才是 AWS 账户真正给你的礼物。
+而那些从学生时代就养成正确习惯的人，进入公司后自然而然地遵循安全规范，在面试中能准确回答 IAM 相关问题，从不会因为安全问题被开除。
+
+### 这是企业的基本要求
+
+在任何正规的科技公司，入职第一天你就会被告知：不许使用 Root Account 进行日常工作。
+
+如果你在面试时被问到"你如何管理 AWS 账户安全？"，而你能流利地回答 Root Account 和 IAM User 的区别、为什么要用 IAM User、如何设置权限，面试官会对你刮目相看。
+
+**好习惯的成本是零，但收益是无限的。**
 
 ## ✅ 完成检查清单
 
-- [ ] 访问 AWS 官网并开始注册流程
-- [ ] 使用个人邮箱注册
-- [ ] 选择 Business（企业）账户类型
-- [ ] 完成信用卡验证（会扣 $1，几天后退还）
-- [ ] 完成手机验证
-- [ ] 选择 Basic support - Free 计划
-- [ ] 成功进入 AWS Management Console
-- [ ] 找到并记录你的 12 位 AWS Account ID
-- [ ] 将所有账户信息保存到 LastPass
+- [ ] 理解 AWS 控制台的基本布局（搜索栏、Region、账户信息）
+- [ ] 理解 IAM 的含义（Identity and Access Management，身份与访问管理）
+- [ ] 创建了 IAM User，用户名格式为 `` firstname.lastname ``
+- [ ] 为 IAM User 分配了 AdministratorAccess 权限
+- [ ] 将 IAM User 登录信息保存到 LastPass（与 Root Account 分开存储）
+- [ ] 知道如何在忘记密码时用 Root Account 重置 IAM User 密码
 
 ## 💡 关键要点总结
 
-- **云计算打破了技术围墙** - 用不到 $10/月，就能学习过去需要几十万美元的企业级技术
-- **选择 Business 账户类型** - 某些 AI 功能的免费额度只对企业账户开放，个人工作室也算企业
-- **信用卡验证是安全的** - $1 验证费会退还，AWS 的安全标准是全球最高等级
-- **记住你的 12 位 Account ID** - 这是你账户的唯一标识
-- **Root Account 信息要妥善保管** - 下一节我们会学习为什么日常工作不应该用 Root Account
+- **AWS 有 400+ 服务** - 用顶部搜索栏找服务，不用记住它们在哪里
+- **Region 是隔离的数据中心群** - 用于容灾和就近服务，学习建议选 US East (N. Virginia)
+- **IAM = Identity and Access Management** - AWS 的"门禁系统"，管理谁能进来、能做什么
+- **IAM User 是空壳** - 需要附加 Policy 才有权限
+- **用户名格式：**`` firstname.lastname `` - 企业标准命名规范，全小写
+- **勾选 Console access** - 否则看不到网页界面
+- **选择 Custom password** - 自己设置密码更方便
+- **不勾选 Require password reset** - 这是你自己用的账户
+- **选择 AdministratorAccess** - 个人学习最方便的权限设置
+- **Root Account 是救命稻草** - 可以在紧急情况下重置 IAM User 密码
+
+## 📚 官方文档参考
+
+- [AWS 账户 Root User](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html) - 什么是 Root User，为什么要保护它
+- [创建 IAM User](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users_create.html) - 官方的 IAM User 创建指南
+- [AdministratorAccess 策略](https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AdministratorAccess.html) - 我们使用的管理员权限策略
+- [IAM 安全最佳实践](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html) - 企业级安全建议

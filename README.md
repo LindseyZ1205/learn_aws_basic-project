@@ -1,261 +1,304 @@
-# Signing Up for AWS: Breaking the "No Experience, No Job" Catch-22
+# Creating an IAM User for Secure AWS Account Management
 
-## 📋 What You'll Get Out of This
+[Extension: com.atlassian.confluence.macro.core/toc]
 
-Today, we're signing up for an account that could be a turning point in your career — AWS (Amazon Web Services). This isn't just creating another cloud account. This is your ticket into the world of enterprise-grade technology.
+## 📋 What You'll Learn
 
-By the time you've finished reading this guide and completed the signup, you will:
+In the previous lesson, you signed up for an AWS account and logged in with your Root Account (email). But in the real world, nobody uses the Root Account for day-to-day work — it's far too dangerous. Today we're going to create an IAM User, which is the account you'll actually use every time you log into AWS from now on.
 
-- Understand how AWS helps you escape the "can't get hired without experience" trap
-- Have your very own AWS account up and running
-- Have taken your first real step into enterprise-level tech
+By the end of this lesson, you will:
 
-## 🎯 How AWS Breaks the Catch-22
+- Understand the basic layout of the AWS Console and its key concepts
+- Know what IAM is and why it matters
+- Have created your own IAM User
+- Know how to reset your password if you ever forget it
 
-Let me start with a harsh reality.
+## 🎯 Why Start Here?
 
-### The Walled Garden of Enterprise Tech
+I know you're probably itching to jump into the "real stuff" — deploy a website, call an AI model, spin up a database. Hold that thought. Let's get this out of the way first.
 
-Picture this: you've just graduated, and you're interviewing for a data engineering role. The interviewer asks, "Do you have any experience with Oracle databases?"
+**Cloud computing is the gateway to an entirely new world.** As we covered last time, AWS lets you access enterprise-grade technology that used to cost hundreds of thousands of dollars — for under $10. That's an incredible door to walk through.
 
-You shake your head.
+**But if you skip basic security, you're leaving that door wide open for the entire internet.**
 
-"What about AWS? Have you used Docker? Kubernetes?"
+Picture this: you're happily logged into AWS with your Root Account, exploring different services. One day you sign in on public Wi-Fi at a coffee shop, and someone intercepts your password. With your Root Account, a hacker can:
 
-More head-shaking.
+- Wipe out all your data and projects
+- Run crypto miners on your account, racking up thousands of dollars in charges
+- Even delete your entire AWS account
 
-The interviewer sighs. "We need someone with experience. Sorry."
+This isn't fear-mongering — it happens every single day.
 
-You walk out thinking, "How am I supposed to have experience when I've never even had access to any of this stuff?"
+**So before you start exploring everything AWS has to offer, we need to install the deadbolt first.** Creating an IAM User with proper permissions is your first line of defense. Fifteen minutes now can save you from incalculable damage down the road.
 
-That's the catch-22: **No experience means no job. No job means no way to get experience.**
+## 🔐 Why the Root Account Isn't for Daily Use
 
-### Why It Used to Be Nearly Impossible
+The short version: **the Root Account has unlimited power, and a leak means total catastrophe.**
 
-Before cloud computing, enterprise technology really was out of reach for ordinary people:
+The Root Account can delete your entire AWS account, change billing information, do literally anything. An IAM User, on the other hand, has controlled permissions — if its password is compromised, you can disable it immediately, and the blast radius stays manageable.
 
-- Oracle Database — enterprise licenses starting at hundreds of thousands to millions of dollars
-- Enterprise servers — tens of thousands of dollars each, plus a dedicated server room
-- Professional software — SAP, Salesforce, and other enterprise tools were simply unaffordable for individuals
+Think of it like the master combination to a bank vault (Root Account) versus an employee badge (IAM User). You wouldn't carry the vault combination around with you everywhere, would you?
 
-So in the past, the only way to touch these technologies was to already be working at a big company. Want to learn as a newcomer? Tough luck. It was a wall that kept most people locked out of the enterprise tech world.
+**The industry standard:** Lock the Root Account away after setting up MFA, and do all your daily work through IAM Users.
 
-### The Cloud Changed Everything
+## 📖 Step 1: Getting to Know the AWS Console
 
-But things are different now. AWS and other cloud providers have torn that wall down:
+After logging in, you'll land on the Console Home page. Before we create the IAM User, take a minute to familiarize yourself with the key parts of this interface.
 
-**Before:**
+![01-create-iam-user.png](media:e1bfb253-e00d-4484-b46b-28f8fd404e03)
 
-- Want an enterprise database? Buy an Oracle license: $100,000+
-- Want a server? Buy the hardware: $10,000+
-- Want to learn? Sorry, can't afford it
+### The Search Bar at the Top
 
-**Now:**
+At the very top of the page, there's a search box — this is your primary way to find AWS services. AWS has **over 400 services**. Think of it like how Google has Gmail, Drive, Docs, Sheets, and more — AWS has its own lineup for compute, storage, databases, AI, and much more. You don't need to memorize where anything lives; just search for it.
 
-- Want an enterprise database? AWS RDS: $0.017/hour
-- Want a server? AWS EC2: $0.0116/hour
-- Want to learn? AWS Free Tier: most services free for a year
+### Top Right: Region
 
-What does this mean? **For less than $10 a month, you get access to the same enterprise-grade tech that Fortune 500 companies use.**
+You'll see something like "United States (Ohio)" or "US East (N. Virginia)." This is your current **Region**.
 
-### An Even Better Deal in the Age of AI
+What's a Region? Think of it as a cluster of data centers that AWS operates in a specific part of the world. There's one in the eastern US, one in the western US, one in Tokyo, one in Singapore, and so on.
 
-In the AI era, the barrier is even lower. Our project primarily uses AWS's AI services (AWS Bedrock), and the costs are shockingly small.
+**Why multiple Regions?** Disaster recovery and proximity. If a snowstorm knocks out data centers on the US East Coast, the West Coast keeps running and your business stays online. And if most of your users are in Asia, deploying to Tokyo or Singapore gives them a faster experience.
 
-Let me do the math for you:
+For learning purposes, any Region works, but I'd recommend **US East (N. Virginia)** — it has the most complete feature set and the most documentation.
 
-- Each AI conversation consumes tokens (billed by text length)
-- A typical conversation (1,000 tokens): roughly $0.001–0.003
-- Ten conversations a day: about $0.01–0.03
-- A full month: under $1
+### Top Right: Account Information
 
-On top of that, the AWS Free Tier is quite generous with AI services. Throughout this entire project, you'll likely spend nothing at all — or a few dollars at most.
+In the far upper-right corner, you'll find three key pieces of information:
 
-**This is what I mean when I say: in the age of AI, you can learn enterprise-level technology at home for pocket change — or for free.** That's a massive edge over your peers. While everyone else is stuck agonizing over "how do I get a job without experience," you'll already have real, hands-on enterprise tech experience under your belt.
+- **Account alias** — a human-friendly name that's easier to remember than 12 digits
+- **Account ID** — a 12-digit number that uniquely identifies your account
+- **Current user** — right now, this shows your Root Account email
 
-## 📖 Before We Begin: The Credit Card Question
+### Recently Visited
 
-Before we dive into the signup process, let me address the question almost every student asks.
+The center of the page shows the AWS services you've used recently, giving you quick access to jump back in.
 
-### "They want my credit card? Am I going to get charged?"
+## 📖 Step 2: Finding and Opening IAM
 
-Yes, AWS requires a credit card (or debit card) on file. I know that might make you nervous, so let me tackle each concern.
+Now let's navigate to IAM — AWS's permission management hub.
 
-**Why is a credit card required?**
+![02-create-iam-user.png](media:cd92b5b0-d95f-4319-9866-c73dcafe3a2c)
+Type "IAM" into the search bar at the top, and you'll see IAM - Manage access to AWS resources appear in the results. Click on it.
 
-AWS uses a pay-as-you-go model: you pay only for the resources you actually use. No monthly fees, no annual fees. But they need a payment method on file to bill against.
+### What Exactly Is IAM?
 
-Think of it like a buffet that offers free fruit — the restaurant still asks you to leave a card on file in case you grab a paid drink.
+IAM stands for **Identity and Access Management**.
 
-**Will I get surprise charges?**
+- **Identity**: Who can log in? (users, roles)
+- **Access**: What can they do once they're in? (permissions)
+- **Management**: How do you control all of this?
 
-No, and here's why:
+In plain terms, IAM is AWS's bouncer and keycard system rolled into one — it decides who gets in the door and which rooms they can enter.
 
-1. **The Free Tier is generous** — everything we use in this project falls well within the free limits
-2. **You can set up billing alerts** — AWS will notify you automatically if spending exceeds a threshold you set
-3. **Services require manual activation** — nothing starts racking up charges on its own
+## 📖 Step 3: Navigating to the Users Menu
 
-During signup, you'll see a $1 authorization hold. This is just to verify that the card is valid — it will be refunded within a few days.
+Once you're inside IAM, you'll see a sidebar menu on the left. Under the Access Management section, find and click Users.
 
-**Is my credit card information safe?**
+![03-create-iam-user.png](media:a1537ef5-d6f4-4ffc-bca6-c7aa851eb625)
+This page lists all IAM Users in your account. If this is a brand-new account, it should be empty (or show only a user you created earlier).
 
-AWS is the world's largest cloud provider, serving tens of thousands of companies including Netflix, NASA, and Airbnb. Its security standards are among the highest in the world. Honestly, leaving your card on a random online shopping site is far riskier.
+Click the orange **Create user** button in the upper right to start creating your first IAM User.
 
-## 🔧 Step-by-Step Registration Walkthrough
+## 📖 Step 4: Configuring User Details (The Most Important Step)
 
-Alright, now that you have the context, let's get you signed up. The whole process takes about 10–15 minutes.
+This is the most critical step in creating an IAM User. Pay close attention to these settings:
 
-### Step 1: Go to the AWS Website
+![04-create-iam-user.png](media:f7b8afa6-c795-4ae8-91b2-d1d315e62b9b)
 
-Open your browser and head to [https://aws.amazon.com/](https://aws.amazon.com/) 
+### User name
 
-Click "Create an AWS Account" in the top-right corner.
+Enter your username. **Recommended format:** `` firstname.lastname ``, **all lowercase.**
 
-If you run into any issues during signup, AWS has an official walkthrough here: [https://aws.amazon.com/resources/create-account/](https://aws.amazon.com/resources/create-account/) 
+Examples:
 
-### Step 2: Enter Your Basic Information
+- john.doe
+- san.zhang
+- wei.wang
 
-You'll see a registration form asking for:
+**Note:** No spaces allowed in usernames — use a dot (.) or hyphen (-) as a separator. This is the most common naming convention in enterprise environments, so start building the habit now.
 
-- **Root user email address** — Use a personal, permanent email (Gmail, Outlook, etc.)
-- **AWS account name** — Pick something recognizable, like "John-Personal" or "ZhangSan-Dev"
+### Provide user access to the AWS Management Console
 
-Click "Verify email address." AWS will send a verification code to your inbox. Go grab the code, enter it, and continue.
+**Check this box!**
 
-Next, set your Root user password — choose a strong one and **save it to LastPass immediately**.
+This option controls whether the user can access the Console — the web interface you're looking at right now.
 
-### Step 3: Choose Your Account Type (This Matters!)
+You're currently logged in with the Root Account (email) and viewing the Console. If you create an IAM User without checking this box, that user can only interact with AWS through code or the command line — no web interface.
 
-Pay close attention to this step.
+We definitely want this checked — you'll be using the IAM User to log into this interface for your daily work.
+
+### User type
 
 You'll see two options:
 
-- Personal
-- Business
+- **Specify a user in Identity Center** — designed for enterprises managing large numbers of employees
+- **I want to create an IAM user** — this is what we want
 
-**Choose Business!**
+**Select "I want to create an IAM user."**
 
-Why? Because some AI features offer free-tier allowances only to Business accounts. Don't worry — in the U.S., a sole proprietorship under your own name (e.g., "John Smith Consulting") counts as a business. Registering a Business account with a personal email is perfectly legal and extremely common.
+Identity Center is an enterprise-grade identity management solution built for companies with dozens or hundreds of employees. We don't need it for personal learning — IAM user is the right choice.
 
-### Step 4: Fill In Your Business Details
+### Console password
 
-After selecting Business, you'll need to provide some organization details. Here's how to fill them in:
+You'll see two options:
 
-- **Organization name** — Your name plus a suffix, e.g., "John Smith Consulting" or "Zhang San Studio"
-- **Phone number** — Your mobile number
-- **Country or Region** — Select where you're located
-- **Address** — Your real address
+- **Autogenerated password** — the system generates a random password (commonly used when admins provision accounts for employees)
+- **Custom password** — you set your own password
 
-**If you're asked about your industry:**
+**Choose "Custom password" and enter a strong password you can remember.**
 
-- **Industry** — Select "Information Technology" or "Professional Services"
-- **How will you use AWS?** — Select "Development"
+Since this is your own account, setting your own password is more convenient. Make sure to save it in LastPass!
 
-If more detailed questions appear:
+### Users must create a new password at next sign-in
 
-- **Service industry** — Enter "Information Systems Industry"
-- **Service content** — Enter "IT Professional Services"
+**Leave this unchecked.**
 
-This information is just for AWS's demographic analytics. It won't affect your account features or billing in any way.
+This option forces the user to change their password on the next login. In a corporate setting, admins check this when provisioning accounts so employees can set their own password on first login.
 
-### Step 5: Enter Your Credit Card Information
+But this is your own account — you just set your password, so there's no need to change it again.
 
-Fill in your card number, expiration date, and CVV. Credit or debit cards both work.
+Once everything is configured, click **Next** to proceed.
 
-A $1 verification hold will be placed on your card and automatically refunded within a few days.
+## 📖 Step 5: Setting Permissions
 
-### Step 6: Verify Your Identity
+This step determines what your IAM User is allowed to do.
 
-AWS will send a verification code via text message, or read one to you through an automated phone call. Enter the code to complete verification.
+![05-create-iam-user.png](media:a62e4ad1-a720-49be-a8d0-065fafae3bc5)
 
-### Step 7: Pick a Support Plan
+### How Permissions Work
 
-You'll see three options:
+In AWS, a **Permission** defines "what actions you can perform on what resources":
 
-- Basic support — Free
-- Developer support — Paid
-- Business support — Paid
+- **What resources**: Virtual machines (EC2), databases (RDS), storage (S3), AI services (Bedrock), or any other AWS resource
+- **What actions**: Create, delete, modify, query, and so on
 
-**Choose Basic support — Free.**
+**A freshly created IAM User is an empty shell** — it has zero permissions and can't do anything. You need to attach a **Policy** to give it capabilities.
 
-The other plans are designed for large enterprises. We don't need them.
+What's a Policy? A Policy is a bundle of permissions. For example, the "AdministratorAccess" Policy grants permission to perform any action on any resource.
 
-### Step 8: You're In!
+### What to Do
 
-Congratulations — you now have an AWS account!
+1. Under **Permissions options**, select **Attach policies directly**
+2. In the search box below, type "AdministratorAccess"
+3. In the results, **check the box next to "AdministratorAccess"** (the type will show "AWS managed - job function")
 
-You'll land on a welcome page. Click "Go to the AWS Management Console" to enter the console.
+**Why AdministratorAccess?**
 
-### Step 9: Find and Save Your AWS Account ID
+AdministratorAccess grants the highest level of permissions — it can do almost everything. For personal learning and development, this is the most practical choice — you won't get stuck because of insufficient permissions.
 
-Once you're in the console, click your account name in the top-right corner. A dropdown menu will appear showing a **12-digit number** — that's your AWS Account ID.
+**Important:** Even though AdministratorAccess is very powerful, it's still safer than the Root Account because it **cannot** delete the AWS account itself or change the billing method.
 
-**Important: Write this number down!** Save it in the notes field of your AWS entry in LastPass. This is your account's unique identifier, and you'll need it in many situations down the road.
+In a corporate environment, permissions are much more granular (e.g., ops can only manage servers, data analysts can only read from databases). But that's an advanced topic for another day.
 
-### Step 10: Save Everything to LastPass
+Once you're done, click **Next** to continue.
 
-Create a new entry in LastPass:
+## 📖 Step 6: Review and Create
 
-- **Name**: AWS Root Account
-- **URL**: [https://aws.amazon.com/](https://aws.amazon.com/)
-- **Username**: Your email address
+This step lets you review all your settings before finalizing.
+
+![06-create-iam-user.png](media:0954b7e3-6f05-454e-a955-422c7010dcd1)
+Verify the following:
+
+- **User name**: The username you chose (e.g., john.doe)
+- **Console password type**: Custom password
+- **Require password reset**: No
+- **Permissions summary**: AdministratorAccess
+
+Once everything looks good, click the **Create user** button.
+
+## 📖 Step 7: Save Your Login Credentials (Don't Skip This!)
+
+After the user is created, you'll see a green success banner along with Console sign-in details.
+
+![07-create-iam-user.png](media:b93fbfde-e79f-4780-baf3-1dba969a0fed)
+**The information on this page is critical — save it immediately!**
+
+You'll see:
+
+- **Console sign-in URL**: A dedicated login link for your IAM User, formatted like `` https://123456789012.signin.aws.amazon.com/console ``
+- **User name**: The username you just created (e.g., john.doe)
+- **Console password**: The password you set (click "Show" to reveal it)
+
+**Save all of this to LastPass right now!**
+
+Create a **new** entry in LastPass (keep it separate from your Root Account):
+
+- **Name**: AWS IAM User - john.doe (replace with your username)
+- **URL**: Your Console sign-in URL
+- **Username**: Your IAM username
 - **Password**: The password you set
-- **Notes**:
-    - Account ID: [your 12-digit account number]
-    - Account type: Business
-    - Registration date: [today's date]
-    - Reminder: This is the Root Account — do NOT use it for day-to-day work!
+- **Notes**: This is my everyday work account with AdministratorAccess permissions
 
-## 👨‍🏫 A Word from Your Mentor: The Best $10 Investment You'll Ever Make
+Once saved, click **Return to users list** to go back.
 
-A lot of students ask me, "Is it worth spending money to learn tech? What if I can't figure it out?"
+## 📖 Step 8: How to Reset a Forgotten Password
 
-Let me reframe that question.
+Finally, let's cover an important safety net: what to do if you forget your IAM User password.
 
-### Let's Do the Math
+![08-create-iam-user.png](media:33b43a00-85f0-4fa1-8338-f812a93e98f3)
+In the Users list, click the username you just created (e.g., john.doe) to open the user detail page.
 
-Say you spend $10 on AWS over the course of your learning (in reality, you'll probably spend nothing):
+You'll see several tabs: Permissions, Groups, Tags, **Security credentials**, and Last Accessed.
 
-- You've learned the basics of enterprise cloud services
-- Your résumé now says "Proficient in AWS"
-- In interviews, you can speak from real, firsthand experience
+Click the **Security credentials** tab, where you'll find:
 
-What's the return on that $10?
+- **Console sign-in**: Shows the login link and password status
+- **Manage console access** button: Click here to reset the password
 
-A candidate with AWS skills can command $5,000–$10,000 more per year in starting salary than one without. Even at the low end — $5,000 — that's a return on investment of **50,000%**.
+**If you forget your IAM User password:**
 
-There is no better deal on Earth.
+1. Log into AWS with the Root Account (email)
+2. Go to IAM → Users → Click your username
+3. Under the Security credentials tab, click "Manage console access"
+4. Select "Enable console access" and set a new password
 
-### From Consumer to Builder
+This is exactly why protecting your Root Account matters — it's your lifeline, the one thing that can bail you out when you're locked out of your IAM User.
 
-There's an even deeper shift happening here.
+## 👨‍🏫 A Word from Your Instructor: Build the Right Habits from Day One
 
-Until now, you've been a **consumer** of technology — using apps other people built, visiting websites other people created, relying on AI models other people trained.
+You might be thinking: "I'm just learning — do I really need to bother with separate Root and IAM accounts? Wouldn't it be simpler to just use the Root Account?"
 
-Starting today, you're becoming a **builder** — you have your own cloud infrastructure, you can deploy your own applications, you can call enterprise-grade AI services.
+Let me explain why building good habits now makes all the difference.
 
-This shift in identity matters more than any specific technical skill.
+### Habits Are Hard to Break
 
-The moment you realize "wait — I can actually do this stuff," your entire perspective changes. You start looking at products and thinking, "How was this built? Could I build something like it?"
+I've seen this story play out too many times: someone uses the Root Account during their student days because it's easier. They carry that habit into their first job — "it's always been fine." Then one day it isn't — a password leak, lost data, or worse, getting fired.
 
-That mindset is the real gift an AWS account gives you.
+The people who build the right habits early? They follow security best practices at work without even thinking about it. They nail IAM questions in interviews. And they never get burned by a preventable security incident.
+
+### This Is a Baseline Expectation in the Industry
+
+At any reputable tech company, you'll be told on your very first day: never use the Root Account for daily work.
+
+If an interviewer asks "How do you handle AWS account security?" and you can clearly explain the difference between Root and IAM accounts, why IAM Users matter, and how to configure permissions — that's going to impress them.
+
+**Good habits cost nothing, but the payoff is enormous.**
 
 ## ✅ Completion Checklist
 
-- [ ] Visited the AWS website and started the registration process
-- [ ] Signed up with a personal email address
-- [ ] Selected Business as the account type
-- [ ] Completed credit card verification ($1 hold, refunded in a few days)
-- [ ] Completed phone verification
-- [ ] Chose the Basic support — Free plan
-- [ ] Successfully accessed the AWS Management Console
-- [ ] Located and recorded your 12-digit AWS Account ID
-- [ ] Saved all account information to LastPass
+- [ ] Understand the basic layout of the AWS Console (search bar, Region, account info)
+- [ ] Understand what IAM means (Identity and Access Management)
+- [ ] Created an IAM User with the `` firstname.lastname `` naming format
+- [ ] Assigned the AdministratorAccess policy to your IAM User
+- [ ] Saved your IAM User login credentials to LastPass (stored separately from Root Account)
+- [ ] Know how to use the Root Account to reset your IAM User password if needed
 
 ## 💡 Key Takeaways
 
-- **Cloud computing tore down the paywall around enterprise tech** — For under $10/month, you can learn skills that used to require hundreds of thousands of dollars in licensing
-- **Choose the Business account type** — Some AI free-tier allowances are only available to Business accounts, and a sole proprietorship counts
-- **The credit card verification is safe** — The $1 hold is refunded, and AWS's security standards are world-class
-- **Remember your 12-digit Account ID** — It's your account's unique identifier
-- **Guard your Root Account credentials carefully** — In the next section, we'll cover why you should never use the Root Account for everyday work
+- **AWS has 400+ services** — use the search bar at the top to find what you need; no memorization required
+- **Regions are isolated data center clusters** — they provide disaster recovery and proximity-based performance; for learning, go with US East (N. Virginia)
+- **IAM = Identity and Access Management** — AWS's access control system that governs who gets in and what they can do
+- **IAM Users start as empty shells** — they need Policies attached before they can do anything
+- **Username format:** `` firstname.lastname `` — the enterprise standard, all lowercase
+- **Enable Console access** — otherwise the user can't see the web interface
+- **Pick Custom password** — more convenient when the account is yours
+- **Skip "Require password reset"** — you already set your own password
+- **Choose AdministratorAccess** — the most practical permission setup for personal learning
+- **The Root Account is your lifeline** — it can reset your IAM User password in an emergency
+
+## 📚 Official Documentation
+
+- [AWS Account Root User](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html) — What the Root User is and why you need to protect it
+- [Creating an IAM User](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users_create.html) — The official guide to creating IAM Users
+- [AdministratorAccess Policy](https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AdministratorAccess.html) — The admin permissions policy we used
+- [IAM Security Best Practices](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html) — Enterprise-level security recommendations
