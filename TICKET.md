@@ -1,33 +1,25 @@
-# Practice Task: Create an IAM User
+# Practice Task: Create and Securely Store AWS IAM User Credentials
 
 ## Objective
 
-Create your first IAM User — this will be the account you use to log in to AWS every day going forward. By the end, you'll have a secure, properly configured AWS work account.
+Your goal is to create a set of Access Key credentials for your existing AWS IAM User and store them securely in LastPass.
 
-**Estimated time: 15–20 minutes**
+This is your first hands-on experience with AWS identity credential management. We won't actually use these keys for anything today, but they're the foundation for every AWS project going forward — think of it as picking up your employee badge before your first day on the job.
 
 ## How-to Guide
 
-1. Read the companion tutorial: [Creating an IAM User: Your Everyday AWS Work Account](https://github.com/easyscale-academy/learn_aws_basic-project/tree/02-Create-IAM-User/)
-2. Sign in to the AWS Console with your Root Account (email)
-3. Search for "IAM" in the top search bar and open the IAM service
-4. In the left-hand menu, click **Users**, then click **Create user**
-5. Set the username in `firstname.lastname` format, all lowercase (e.g., `john.doe`)
-6. Check **Provide user access to the AWS Management Console**
-7. Select **I want to create an IAM user**
-8. Select **Custom password** and set your own password
-9. **Do not** check "Users must create a new password at next sign-in"
-10. On the next step, select **Attach policies directly**
-11. Search for and check **AdministratorAccess**
-12. Review the details and click **Create user**
-13. **Immediately save** the Console sign-in URL, username, and password to LastPass
-14. Take a screenshot of the IAM Users list page showing the user you just created
+1. Read the tutorial: [Creating Credentials for Your AWS IAM User: Issuing a Badge to Your "Cloud Employee"](https://github.com/easyscale-academy/learn_aws_basic-project/tree/03-Create-AWS-Credentials/)
+2. Log in to the AWS Console, navigate to the IAM service, and locate your IAM User
+3. Open the **Security credentials** tab and create a new Access Key
+4. Immediately save both the Access Key ID and Secret Access Key to LastPass
+5. Delete the temporarily downloaded CSV file
+
+**Estimated time: 15–20 minutes** (including tutorial reading)
 
 ## Checklist
 
-- [ ] **Read the tutorial** — Read the companion tutorial in full and understand what each setting does
-- [ ] **Create the IAM User** — Username follows `firstname.lastname` format, all lowercase
-- [ ] **Configure the right options** — Console access enabled, custom password set, password-reset requirement left unchecked
-- [ ] **Assign permissions** — Attach the AdministratorAccess policy to your IAM User
-- [ ] **Save credentials to LastPass** — Create a new LastPass entry with the Console URL, username, and password
-- [ ] **Submit a screenshot** — Screenshot the IAM Users list page showing your `firstname.lastname` user and send it to your mentor
+- [ ] **Read the tutorial** — Understand what the Access Key ID and Secret Access Key each do
+- [ ] **Successfully create an Access Key** — Complete the creation process on your IAM User's Security credentials page
+- [ ] **Save to LastPass** — Create a new entry in your LastPass Vault with the Access Key ID as the Username, the Secret Access Key as the Password, and a note describing what these credentials are for
+- [ ] **Delete the CSV file** — Once you've confirmed the credentials are safely stored in LastPass, delete the downloaded CSV from your computer
+- [ ] **Understand the security ground rules** — Be able to name at least two things you must *never* do with these keys (for example: never commit them to GitHub, never send them over chat)

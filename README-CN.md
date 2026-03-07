@@ -1,300 +1,218 @@
-# 创建 IAM User：你的 AWS 日常工作账户
+# 为 AWS IAM User 创建 Credential：给你的"云员工"发工牌
 
 ## 📋 本节目标
 
-上一节你注册了 AWS 账户并用 Root Account（邮箱）登录。但在企业环境中，没有人会用 Root Account 做日常工作——太危险了。今天我们要创建一个 IAM User，这才是你以后每天登录 AWS 时使用的账户。
+学完这节，你将能够：
 
-读完这篇文档并完成练习，你将：
+- 理解什么是 AWS Credential（Access Key + Secret Key）
+- 在 AWS 控制台为 IAM User 创建 Access Key
+- 将 Credential 安全地保存到 LastPass 密码管理器中
 
-- 理解 AWS 控制台的基本布局和关键概念
-- 了解 IAM 是什么以及为什么需要它
-- 创建一个属于自己的 IAM User
-- 学会如何在忘记密码时重置
+## 🎯 为什么要学这个？
 
-## 🎯 为什么要先学这个？
+想象你刚入职一家公司，HR 给你办了员工身份（工号、姓名都录入系统了），但还没发工牌。没有工牌，你进不了办公室、刷不了门禁、也用不了公司的任何设施。
 
-我知道你可能迫不及待想要开始做点"真正的事情"——部署一个网站、调用一个 AI 模型、创建一个数据库。别急，我们先把这个搞定。
+AWS 的世界也是一样的。之前你已经创建了一个 IAM User（相当于在公司系统里注册了一个"云员工"），但这个"员工"目前还没有工牌——也就是没有 **Credential（凭证）**。
 
-**云计算是我们打开新世界的大门。** 上一节我们讲了，AWS 让你用不到 $10 就能获得过去需要几十万美元的企业级技术资源。这扇门太棒了。
+没有 Credential，这个 IAM User 就像一个"有名字但进不了门的人"：系统知道它存在，但它无法证明自己的身份，自然也就无法执行任何操作。
 
-**但是，如果你一开始没有掌握基本的安全措施，那么你的大门将向全世界打开。**
+今天我们要做的，就是给这个 IAM User 发一张"工牌"——创建一组 **Access Key**，然后把它安全地保管好。
 
-想象一下：你兴冲冲地用 Root Account 登录 AWS，开始学习各种服务。某天你在咖啡厅用公共 WiFi 登录，密码被截获了。黑客拿到你的 Root Account 后，可以：
+---
 
-- 删除你所有的数据和项目
-- 用你的账户挖矿，产生几千美元的账单
-- 甚至删除整个 AWS 账户
+## 📝 前置知识提示
 
-这不是危言耸听，这种事情每天都在发生。
+本教程假设你已经了解以下内容：
 
-**所以，在你开始探索 AWS 的精彩世界之前，我们必须先把"门锁"装好。** 创建 IAM User、设置正确的权限，这就是你的第一道门锁。花 15 分钟做好这件事，可以避免未来无法估量的损失。
+- 拥有一个 AWS 账号并能登录 AWS Console
+- 已经创建了一个 IAM User（如果还没有，需要先完成 IAM User 的创建）
+- 已经安装并配置好 LastPass（或其他密码管理工具）
 
-## 🔐 为什么不能用 Root Account 做日常工作？
+---
 
-简单来说：**Root Account 权限太大，泄露了就是灾难。**
+## 📖 核心概念：Access Key 是什么？
 
-Root Account 可以删除整个 AWS 账户、修改账单信息、做任何事情。而 IAM User 的权限是可控的——即使密码泄露，你可以立即禁用它，损失可控。
+AWS 的 Credential 由两部分组成，它们永远是**成对出现**的：
 
-这就像银行金库的总管密码（Root Account）和员工工作卡（IAM User）的区别。你不会把总管密码带在身上到处用，对吧？
+**Access Key ID** — 相当于你的"工号"，用来告诉 AWS "我是谁"。它长这个样子：`` AKIAIOSFODNN7EXAMPLE ``
 
-**企业的标准做法：** Root Account 设置好 MFA 后锁起来，日常工作全部用 IAM User。
+**Secret Access Key** — 相当于你的"密码"或"指纹"，用来证明"我确实是这个人"。它长这个样子：`` wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY ``
 
-## 📖 第一步：认识 AWS 控制台
+类比一下：Access Key ID 就像你的银行卡号（可以告诉别人），Secret Access Key 就像你的银行卡密码（绝对不能告诉别人）。两者结合在一起，才能完成身份验证。
 
-登录 AWS 后，你会看到 Console Home（控制台首页）。在开始创建 IAM User 之前，先花一分钟认识一下这个界面的关键元素。
+**关于用途：** 这组 Credential 未来会在很多场景中用到——比如在本地电脑上配置 AWS CLI、让你的代码调用 AWS 服务、或者在部署工具中连接 AWS。现在你不需要知道具体怎么用，只需要知道"这是一个很重要的东西，以后会用到"，然后把它保管好就行。
 
-![01-create-iam-user.png](./img/02-Create-IAM-User/02-Create-IAM-User-1.png)
+---
 
-### 顶部搜索栏
+## 💻 实战：创建 Access Key
 
-页面最上方有一个搜索框，这是你找 AWS 服务的主要方式。AWS 有 **400 多个服务**——就像 Google 有邮箱、网盘、文档、表格等多个产品一样，AWS 也有计算、存储、数据库、AI 等各种服务。你不需要记住它们在哪里，直接搜索就行。
+整个过程大约 5 分钟。
 
-### 右上角：Region（区域）
+### 第一步：进入 IAM User 详情页
 
-你会看到类似 "United States (Ohio)" 或 "US East (N. Virginia)" 的字样。这是你当前所在的 **Region（区域）**。
+登录 AWS Console 后，在顶部搜索框输入 "IAM"，点击进入 **IAM** 服务。
 
-Region 是什么？你可以理解为 AWS 在全球不同地方建的"数据中心群"。比如美国东部有一个，美国西部有一个，东京有一个，新加坡有一个。
+在左侧导航菜单的 **Access Management** 分类下，找到 **Users** 选项并点击。你会看到你之前创建的 IAM User 列表。
 
-**为什么要分区域？** 为了容灾和就近服务。假设美国东部发生暴风雪，数据中心出问题了，美国西部的服务不受影响，你的生意不会中断。同时，如果你的用户主要在亚洲，把服务部署在东京或新加坡会更快。
+点击你要创建 Credential 的用户名（比如 `` bedrock-api-user ``），进入该用户的详情页面。
 
-对于学习来说，选哪个 Region 都可以，但建议选 **US East (N. Virginia)**，因为这个区域功能最全、文档最多。
+![01-create-credentials.png](./img/03-Create-AWS-Credentials/03-Create-AWS-Credentials-1.png)
 
-### 右上角：账户信息
+### 第二步：找到 Security credentials 标签页
 
-在最右上角，你会看到三个关键信息：
+进入用户详情页后，你会看到页面上方有一排标签页：**Permissions**、**Groups**、**Tags**、**Security credentials**、**Last Accessed**。
 
-- **Account alias**（账户别名）- 比 12 位数字好记的名字
-- **Account ID**（账户 ID）- 12 位数字，你账户的唯一标识
-- **当前登录用户** - 现在显示的是你的 Root Account 邮箱
+点击 **Security credentials**（安全凭证）标签页。
 
-### Recently visited（最近访问）
+页面会向下展开，你会看到几个区域：Console sign-in、Multi-factor authentication (MFA)，以及我们要找的 **Access keys** 区域。
 
-中间区域显示你最近用过的 AWS 服务，方便快速访问。
+在 **Access keys** 区域的右侧，有一个带边框的 **Create access key** 按钮，点击它。
 
-## 📖 第二步：搜索并进入 IAM
+![01-create-credentials.png](./img/03-Create-AWS-Credentials/03-Create-AWS-Credentials-2.png)
 
-现在让我们进入 IAM——AWS 的权限管理中心。
+### 第三步：选择 Use case（使用场景）
 
-![02-create-iam-user.png](./img/02-Create-IAM-User/02-Create-IAM-User-2.png)
-在顶部搜索栏输入 "IAM"，你会看到搜索结果中出现 **IAM - Manage access to AWS resources**。点击它。
+点击 Create access key 后，你会进入一个新页面，AWS 会问你打算怎么用这个 Key。页面上列出了几个选项：
 
-### IAM 是什么？
+- **Command Line Interface (CLI)** — 在终端/命令行中使用
+- **Local code** — 在本地开发环境的代码中使用
+- **Application running on an AWS compute service** — 在 AWS 云服务上运行的应用
+- **Third-party service** — 第三方服务
+- **Application running outside AWS** — 在 AWS 之外运行的应用
+- **Other** — 其他用途
 
-IAM 的全称是 **Identity and Access Management**，翻译过来就是"身份与访问管理"。
+选择 **Command Line Interface (CLI)**。这是最常见的选择，因为我们未来最先用到这组 Key 的场景就是在终端里配置 AWS CLI。
 
-- **Identity（身份）**：谁可以登录？（用户、角色）
-- **Access（访问）**：登录后能做什么？（权限）
-- **Management（管理）**：如何控制这一切？
+选择后，页面下方会出现一个黄色的 **Alternatives recommended** 提示框，建议你考虑其他认证方式。这个提示是 AWS 的安全建议，了解即可，不影响我们的操作。
 
-简单说，IAM 就是 AWS 的"门禁系统"——决定谁能进来，进来后能去哪些房间。
+在提示框下方，勾选 **"I understand the above recommendation and want to proceed to create an access key."** 确认框。
 
-## 📖 第三步：进入 Users 菜单
+然后点击右下角的 **Next** 按钮。
 
-![03-create-iam-user.png](./img/02-Create-IAM-User/02-Create-IAM-User-3.png)
-进入 IAM 后，你会看到左侧有一个菜单栏。在 **Access Management** 部分，找到并点击 **Users**。
+![02-create-credentials.png](./img/03-Create-AWS-Credentials/03-Create-AWS-Credentials-3.png)
 
-这里会显示当前账户下所有的 IAM User。如果你是新账户，这里应该是空的（或者只有一个之前创建的用户）。
+### 第四步：设置 Description tag（可选）
 
-点击右上角橙色的 **Create user** 按钮，开始创建你的第一个 IAM User。
+下一个页面会让你为这个 Key 添加一个描述标签（Description tag）。这个步骤是可选的，但强烈建议填写。
 
-## 📖 第四步：设置用户详情（最关键的一步）
+在 **Description tag value** 输入框中，写一段简短的说明，比如：
 
-![04-create-iam-user.png](./img/02-Create-IAM-User/02-Create-IAM-User-4.png)
-这是创建 IAM User 最重要的一步，有几个关键设置需要注意：
+`` For learning AWS services and personal portfolio project ``
 
-### User name（用户名）
+这个描述帮助你日后辨认这个 Key 是做什么用的——当你有多个 Key 的时候，这个描述就变得非常重要了。
 
-输入你的用户名。**推荐格式：**`` firstname.lastname ``**，全小写。**
+填好后，点击 **Create access key** 按钮。
 
-例如：
+### 第五步：保存你的 Credential！（最关键的一步）
 
-- john.doe
-- san.zhang
-- wei.wang
+⚠️ **这是整个流程中最重要的一步！**
 
-**注意：** 用户名中间不能有空格，可以用点（.）或连字符（-）分隔。这是企业中最常见的命名规范，从现在就养成好习惯。
+创建成功后，页面会显示你的 Access Key ID 和 Secret Access Key。
 
-### Provide user access to the AWS Management Console
+**请注意这个关键警告：Secret Access Key 只会在这个页面显示一次！** 一旦你离开这个页面，就再也看不到 Secret Access Key 了。如果你没有保存就关闭了页面，这个 Key 就"废了"——你只能删掉它，重新创建一个。
 
-**勾选这个选项！**
+现在，你有两件事要做：
 
-这个选项的意思是：要不要给这个用户访问 Console（就是你现在看到的这个网页界面）的权限。
+**第一：点击 Download .csv file 按钮**，把包含两个 Key 的 CSV 文件下载到电脑。这是一个临时备份，确保你不会因为手滑复制错了而丢失 Key。
 
-你现在是用 Root Account（邮箱）登录的，看到的是 Console。如果你创建的 IAM User 不勾选这个选项，那这个用户就只能通过代码/命令行访问 AWS，看不到这个网页界面。
+**第二：立刻把 Credential 保存到 LastPass。** 具体做法：
 
-我们当然要勾选——你以后要用 IAM User 登录这个界面工作。
+1. 打开 LastPass Vault
+2. 点击右下角的红色 **+** 按钮，选择 **Password** 类型
+3. 填写以下信息：
 
-### User type（用户类型）
+| 字段 | 填写内容 |
+| --- | --- |
+| **Name** | `` AWS IAM - bedrock-api-user Access Key ``（或你的用户名） |
+| **URL** | `` https://console.aws.amazon.com `` |
+| **Username** | 粘贴你的 **Access Key ID** |
+| **Password** | 粘贴你的 **Secret Access Key** |
+| **Notes** | 填写备注信息（见下方示例） |
+**Notes 示例：**
 
-你会看到两个选项：
+```
+AWS Account: [你的 AWS 账号 ID]
+IAM User: bedrock-api-user
+创建时间: 2025-01
+用途: 学习 AWS 服务 / 个人项目
+描述: For learning AWS services and personal portfolio project
 
-- **Specify a user in Identity Center** - 这是企业用的，适合管理大量员工
-- **I want to create an IAM user** - 这是我们要选的
+重要提示:
+- Secret Key 只显示一次，此处是唯一备份
+- 不要分享给任何人
+- 不要提交到 GitHub
+- 建议每 3-6 个月轮换
 
-**选择 "I want to create an IAM user"。**
+```
 
-Identity Center 是企业级的身份管理方案，适合有几十上百个员工的公司。我们个人学习用不到，选 IAM user 就好。
+4. 点击保存
 
-### Console password（控制台密码）
+**保存完成后**，你可以删除刚才下载的 CSV 文件——因为 LastPass 里已经有完整的备份了。留着 CSV 文件反而是安全隐患（万一电脑被别人用了，文件就暴露了）。
 
-你会看到两个选项：
+最后，点击 **Done** 完成整个流程。
 
-- **Autogenerated password** - 系统随机生成密码（企业里管理员给员工分配账号时常用）
-- **Custom password** - 你自己设置密码
+---
 
-**选择 "Custom password"，然后输入一个你能记住的强密码。**
+## ⚠️ 安全注意事项
 
-因为这是你自己用的账户，自己设置密码更方便。记得把密码保存到 LastPass！
+这组 Credential 就像你银行账户的密码。它能让持有者以你的名义操作 AWS 资源（而这些操作是要花钱的！）。所以：
 
-### Users must create a new password at next sign-in
+❌ **绝对不要**把 Key 写在代码里然后提交到 GitHub — 这是最常见的安全事故，互联网上有专门的机器人扫描 GitHub 上泄露的 AWS Key
 
-**不要勾选这个选项。**
+❌ **绝对不要**通过微信、邮件、Slack 等任何聊天工具发送 Key
 
-这个选项的意思是"用户下次登录时必须修改密码"。在企业里，管理员给新员工分配账号时会勾选这个，让员工第一次登录后设置自己的密码。
+❌ **绝对不要**把 Key 写在便签纸上贴在屏幕旁边
 
-但这是你自己的账户，你刚刚已经设置了自己的密码，不需要再改一次。
+✅ **只在** LastPass（或其他密码管理器）里保存
 
-设置完成后，点击 **Next** 进入下一步。
+✅ **定期轮换**（每 3-6 个月创建新的 Key，删除旧的）
 
-## 📖 第五步：设置权限
+✅ **不用的 Key 及时删除**（在 IAM 控制台的 Security credentials 页面操作）
 
-![05-create-iam-user.png](./img/02-Create-IAM-User/02-Create-IAM-User-5.png)
-这一步决定了你的 IAM User 能做什么。
+---
 
-### 理解权限的概念
+## 👨‍🏫 导师寄语：Credential 管理是你的"安全肌肉记忆"
 
-在 AWS 中，**权限（Permission）** 就是定义"你能对什么东西，做什么操作"：
+今天做的事情看起来很简单——创建一个 Key，存到 LastPass，完事了。但我想和你聊聊为什么这个"小事"其实非常重要。
 
-- **什么东西**：可以是虚拟机（EC2）、数据库（RDS）、存储（S3）、AI 服务（Bedrock）等任何 AWS 资源
-- **什么操作**：创建、删除、修改、查询等
+### 安全事故，往往起于小事
 
-**IAM User 本身是一个"空壳"**——刚创建的 IAM User 什么权限都没有，什么都做不了。你需要把 **Policy（策略）** 附加给它，它才有权限。
+在真实的工作中，最常见的安全事故不是什么高深的黑客攻击，而是最基础的凭证泄露。
 
-Policy 是什么？Policy 就是一组权限的集合。比如 "AdministratorAccess" 这个 Policy 包含了"对所有资源做所有操作"的权限。
+每年都有大量的案例：开发者不小心把 AWS Key 提交到 GitHub 的 public repository，几分钟之内就被自动化机器人发现，然后账号被盗用来挖矿。一觉醒来，收到几千甚至几万美元的 AWS 账单。
 
-### 操作步骤
+这种事故的根因，往往就是在学习阶段没有养成好的 Credential 管理习惯。当时觉得"这只是个测试账号，无所谓"，但坏习惯一旦形成，到了工作中也会不自觉地犯同样的错误。
 
-1. 在 **Permissions options** 中，选择 **Attach policies directly**（直接附加策略）
-2. 在下方的搜索框中输入 "AdministratorAccess"
-3. 在搜索结果中，**勾选 "AdministratorAccess"**（类型显示为 "AWS managed - job function"）
+### "小心翼翼"不是胆小，是专业
 
-**为什么选 AdministratorAccess？**
+在安全领域，有一句话广为流传：**安全不是产品，而是习惯。**
 
-AdministratorAccess 是最高权限，可以做几乎所有事情。对于个人学习和开发，这是最方便的选择——你不会因为权限不足而卡住。
+你今天养成的习惯——创建 Key 后第一时间存入密码管理器、不随意分享、定期检查——这些看似微不足道的动作，会在未来保护你免于很多不必要的麻烦。
 
-**注意：** 虽然 AdministratorAccess 权限很大，但它仍然比 Root Account 安全，因为它**不能**删除 AWS 账户本身、不能修改账单方式。
+想象一下面试时，面试官问你："你们团队是怎么管理 cloud credentials 的？"你能自信地回答出一套完整的安全实践，这本身就是一种专业素养的体现。
 
-在企业中，每个员工的权限会非常精细（比如运维只能管服务器，数据分析师只能读数据库）。但那是进阶话题，我们先不展开。
+### 一个底层原则：把"谨慎"变成"本能"
 
-设置完成后，点击 **Next** 进入下一步。
+安全管理的最高境界，不是每次都提醒自己"要小心"，而是让安全操作变成不需要思考的本能——就像你出门会自然检查有没有带钥匙一样。
 
-## 📖 第六步：审核并创建
+从今天开始，每次遇到任何 Credential（不只是 AWS，还有 API Key、SSH Key、数据库密码），都按同样的流程处理：创建 → 立即保存到密码管理器 → 记录用途 → 不留临时副本。
 
-![06-create-iam-user.png](./img/02-Create-IAM-User/02-Create-IAM-User-6.png)
-这一步是让你确认之前的所有设置。
+做多了，这就成了你的"安全肌肉记忆"。
 
-检查以下信息是否正确：
-
-- **User name**：你设置的用户名（如 john.doe）
-- **Console password type**：Custom password
-- **Require password reset**：No
-- **Permissions summary**：AdministratorAccess
-
-确认无误后，点击 **Create user** 按钮。
-
-## 📖 第七步：保存登录信息（非常重要！）
-
-![07-create-iam-user.png](./img/02-Create-IAM-User/02-Create-IAM-User-7.png)
-创建成功后，你会看到一个绿色的成功提示，以及 **Console sign-in details**（控制台登录详情）。
-
-**这个页面的信息非常重要，立即保存！**
-
-你会看到：
-
-- **Console sign-in URL**：IAM User 的专属登录链接，格式类似 `` https://123456789012.signin.aws.amazon.com/console ``
-- **User name**：你刚创建的用户名（如 john.doe）
-- **Console password**：你设置的密码（点击 "Show" 可以查看）
-
-**立即把这些信息保存到 LastPass！**
-
-在 LastPass 中创建一个**新的**条目（不要和 Root Account 混在一起）：
-
-- **Name**: AWS IAM User - john.doe（换成你的用户名）
-- **URL**: 你的 Console sign-in URL
-- **Username**: 你的 IAM 用户名
-- **Password**: 你设置的密码
-- **Notes**: 这是日常工作账户，有 AdministratorAccess 权限
-
-保存完成后，点击 **Return to users list** 返回用户列表。
-
-## 📖 第八步：了解如何重置密码
-
-![08-create-iam-user.png](./img/02-Create-IAM-User/02-Create-IAM-User-8.png)
-最后，让我们了解一个重要功能：如果你忘记了 IAM User 的密码怎么办？
-
-在 Users 列表中，点击你刚创建的用户名（如 john.doe），进入用户详情页。
-
-你会看到几个标签页：Permissions、Groups、Tags、**Security credentials**、Last Accessed。
-
-点击 **Security credentials** 标签，你会看到：
-
-- **Console sign-in**：显示登录链接和密码状态
-- **Manage console access** 按钮：点击这里可以重置密码
-
-**如果你忘记了 IAM User 的密码：**
-
-1. 用 Root Account（邮箱）登录 AWS
-2. 进入 IAM → Users → 点击你的用户名
-3. 在 Security credentials 标签下，点击 "Manage console access"
-4. 选择 "Enable console access" 并设置新密码
-
-这就是为什么要保护好 Root Account——它是你的"救命稻草"，可以在紧急情况下重置 IAM User 的密码。
-
-## 👨‍🏫 导师寄语：从今天开始养成正确的习惯
-
-你可能会想："我只是在学习，有必要分 Root Account 和 IAM User 吗？直接用 Root Account 不是更简单？"
-
-让我告诉你为什么从现在就要养成正确习惯。
-
-### 习惯一旦形成，很难改变
-
-我见过太多这样的案例：学生时代图省事用 Root Account，工作后继续用，觉得"反正一直都这样"。直到某天出事了——密码泄露、数据丢失、甚至被开除。
-
-而那些从学生时代就养成正确习惯的人，进入公司后自然而然地遵循安全规范，在面试中能准确回答 IAM 相关问题，从不会因为安全问题被开除。
-
-### 这是企业的基本要求
-
-在任何正规的科技公司，入职第一天你就会被告知：不许使用 Root Account 进行日常工作。
-
-如果你在面试时被问到"你如何管理 AWS 账户安全？"，而你能流利地回答 Root Account 和 IAM User 的区别、为什么要用 IAM User、如何设置权限，面试官会对你刮目相看。
-
-**好习惯的成本是零，但收益是无限的。**
+---
 
 ## ✅ 完成检查清单
 
-- [ ] 理解 AWS 控制台的基本布局（搜索栏、Region、账户信息）
-- [ ] 理解 IAM 的含义（Identity and Access Management，身份与访问管理）
-- [ ] 创建了 IAM User，用户名格式为 `` firstname.lastname ``
-- [ ] 为 IAM User 分配了 AdministratorAccess 权限
-- [ ] 将 IAM User 登录信息保存到 LastPass（与 Root Account 分开存储）
-- [ ] 知道如何在忘记密码时用 Root Account 重置 IAM User 密码
+- [ ] **找到了 IAM User 的 Security credentials 标签页** — 知道从哪里进入创建 Access Key 的页面
+- [ ] **成功创建了 Access Key** — 选择了 CLI 使用场景，确认并完成创建
+- [ ] **在 LastPass 中保存了完整的 Credential** — Access Key ID 存在 Username 字段，Secret Access Key 存在 Password 字段，Notes 中记录了用途和注意事项
+- [ ] **删除了临时下载的 CSV 文件** — 不在电脑上留下明文的 Key 文件
+- [ ] **理解了安全注意事项** — 知道 Key 不能出现在代码、聊天记录、或任何不安全的地方
 
 ## 💡 关键要点总结
 
-- **AWS 有 400+ 服务** - 用顶部搜索栏找服务，不用记住它们在哪里
-- **Region 是隔离的数据中心群** - 用于容灾和就近服务，学习建议选 US East (N. Virginia)
-- **IAM = Identity and Access Management** - AWS 的"门禁系统"，管理谁能进来、能做什么
-- **IAM User 是空壳** - 需要附加 Policy 才有权限
-- **用户名格式：**`` firstname.lastname `` - 企业标准命名规范，全小写
-- **勾选 Console access** - 否则看不到网页界面
-- **选择 Custom password** - 自己设置密码更方便
-- **不勾选 Require password reset** - 这是你自己用的账户
-- **选择 AdministratorAccess** - 个人学习最方便的权限设置
-- **Root Account 是救命稻草** - 可以在紧急情况下重置 IAM User 密码
-
-## 📚 官方文档参考
-
-- [AWS 账户 Root User](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html) - 什么是 Root User，为什么要保护它
-- [创建 IAM User](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users_create.html) - 官方的 IAM User 创建指南
-- [AdministratorAccess 策略](https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AdministratorAccess.html) - 我们使用的管理员权限策略
-- [IAM 安全最佳实践](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html) - 企业级安全建议
+- **Access Key = Access Key ID + Secret Access Key**，两者成对出现，缺一不可
+- **Secret Access Key 只显示一次**，创建后必须立即保存
+- **LastPass 是保存 Credential 的最佳位置**，不要用便签、记事本、或代码注释
+- **安全是习惯，不是产品**——从现在开始养成好的 Credential 管理习惯
+- **这组 Key 以后会用到**，现在只需要保管好，具体用法后续学习
