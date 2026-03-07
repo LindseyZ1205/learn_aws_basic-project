@@ -1,7 +1,5 @@
 # 创建 IAM User：你的 AWS 日常工作账户
 
-[Extension: com.atlassian.confluence.macro.core/toc]
-
 ## 📋 本节目标
 
 上一节你注册了 AWS 账户并用 Root Account（邮箱）登录。但在企业环境中，没有人会用 Root Account 做日常工作——太危险了。今天我们要创建一个 IAM User，这才是你以后每天登录 AWS 时使用的账户。
@@ -45,7 +43,7 @@ Root Account 可以删除整个 AWS 账户、修改账单信息、做任何事�
 
 登录 AWS 后，你会看到 Console Home（控制台首页）。在开始创建 IAM User 之前，先花一分钟认识一下这个界面的关键元素。
 
-![01-create-iam-user.png](media:d21e3b59-9043-4fa2-a963-a43abdf4960c)
+![01-create-iam-user.png](./img/02-Create-IAM-User/02-Create-IAM-User-1.png)
 
 ### 顶部搜索栏
 
@@ -77,7 +75,7 @@ Region 是什么？你可以理解为 AWS 在全球不同地方建的"数据中�
 
 现在让我们进入 IAM——AWS 的权限管理中心。
 
-![02-create-iam-user.png](media:aed365e6-b08e-439b-9124-9d8c0813ac75)
+![02-create-iam-user.png](./img/02-Create-IAM-User/02-Create-IAM-User-2.png)
 在顶部搜索栏输入 "IAM"，你会看到搜索结果中出现 **IAM - Manage access to AWS resources**。点击它。
 
 ### IAM 是什么？
@@ -92,7 +90,7 @@ IAM 的全称是 **Identity and Access Management**，翻译过来就是"身份�
 
 ## 📖 第三步：进入 Users 菜单
 
-![03-create-iam-user.png](media:59673f2f-d43e-4e09-aaa7-deb819a37622)
+![03-create-iam-user.png](./img/02-Create-IAM-User/02-Create-IAM-User-3.png)
 进入 IAM 后，你会看到左侧有一个菜单栏。在 **Access Management** 部分，找到并点击 **Users**。
 
 这里会显示当前账户下所有的 IAM User。如果你是新账户，这里应该是空的（或者只有一个之前创建的用户）。
@@ -101,7 +99,7 @@ IAM 的全称是 **Identity and Access Management**，翻译过来就是"身份�
 
 ## 📖 第四步：设置用户详情（最关键的一步）
 
-![04-create-iam-user.png](media:965c6ec9-2c1a-4e8c-839c-669be047b5f2)
+![04-create-iam-user.png](./img/02-Create-IAM-User/02-Create-IAM-User-4.png)
 这是创建 IAM User 最重要的一步，有几个关键设置需要注意：
 
 ### User name（用户名）
@@ -160,7 +158,7 @@ Identity Center 是企业级的身份管理方案，适合有几十上百个员�
 
 ## 📖 第五步：设置权限
 
-![05-create-iam-user.png](media:24fcbbb5-d4b7-4a11-bd00-b60b0d384f0b)
+![05-create-iam-user.png](./img/02-Create-IAM-User/02-Create-IAM-User-5.png)
 这一步决定了你的 IAM User 能做什么。
 
 ### 理解权限的概念
@@ -192,7 +190,7 @@ AdministratorAccess 是最高权限，可以做几乎所有事情。对于个人
 
 ## 📖 第六步：审核并创建
 
-![06-create-iam-user.png](media:716b2a50-618b-442a-97c6-549033c7aa75)
+![06-create-iam-user.png](./img/02-Create-IAM-User/02-Create-IAM-User-6.png)
 这一步是让你确认之前的所有设置。
 
 检查以下信息是否正确：
@@ -206,7 +204,7 @@ AdministratorAccess 是最高权限，可以做几乎所有事情。对于个人
 
 ## 📖 第七步：保存登录信息（非常重要！）
 
-![07-create-iam-user.png](media:2b1a12ab-e319-4652-9c29-59e5cb5d63e2)
+![07-create-iam-user.png](./img/02-Create-IAM-User/02-Create-IAM-User-7.png)
 创建成功后，你会看到一个绿色的成功提示，以及 **Console sign-in details**（控制台登录详情）。
 
 **这个页面的信息非常重要，立即保存！**
@@ -231,7 +229,7 @@ AdministratorAccess 是最高权限，可以做几乎所有事情。对于个人
 
 ## 📖 第八步：了解如何重置密码
 
-![08-create-iam-user.png](media:1226435a-9780-4b58-b7bd-93c714cb7458)
+![08-create-iam-user.png](./img/02-Create-IAM-User/02-Create-IAM-User-8.png)
 最后，让我们了解一个重要功能：如果你忘记了 IAM User 的密码怎么办？
 
 在 Users 列表中，点击你刚创建的用户名（如 john.doe），进入用户详情页。

@@ -1,7 +1,5 @@
 # Creating an IAM User for Secure AWS Account Management
 
-[Extension: com.atlassian.confluence.macro.core/toc]
-
 ## 📋 What You'll Learn
 
 In the previous lesson, you signed up for an AWS account and logged in with your Root Account (email). But in the real world, nobody uses the Root Account for day-to-day work — it's far too dangerous. Today we're going to create an IAM User, which is the account you'll actually use every time you log into AWS from now on.
@@ -45,7 +43,7 @@ Think of it like the master combination to a bank vault (Root Account) versus an
 
 After logging in, you'll land on the Console Home page. Before we create the IAM User, take a minute to familiarize yourself with the key parts of this interface.
 
-![01-create-iam-user.png](media:e1bfb253-e00d-4484-b46b-28f8fd404e03)
+![01-create-iam-user.png](./img/02-Create-IAM-User/02-Create-IAM-User-1.png)
 
 ### The Search Bar at the Top
 
@@ -77,7 +75,7 @@ The center of the page shows the AWS services you've used recently, giving you q
 
 Now let's navigate to IAM — AWS's permission management hub.
 
-![02-create-iam-user.png](media:cd92b5b0-d95f-4319-9866-c73dcafe3a2c)
+![02-create-iam-user.png](./img/02-Create-IAM-User/02-Create-IAM-User-2.png)
 Type "IAM" into the search bar at the top, and you'll see IAM - Manage access to AWS resources appear in the results. Click on it.
 
 ### What Exactly Is IAM?
@@ -94,7 +92,7 @@ In plain terms, IAM is AWS's bouncer and keycard system rolled into one — it d
 
 Once you're inside IAM, you'll see a sidebar menu on the left. Under the Access Management section, find and click Users.
 
-![03-create-iam-user.png](media:a1537ef5-d6f4-4ffc-bca6-c7aa851eb625)
+![03-create-iam-user.png](./img/02-Create-IAM-User/02-Create-IAM-User-3.png)
 This page lists all IAM Users in your account. If this is a brand-new account, it should be empty (or show only a user you created earlier).
 
 Click the orange **Create user** button in the upper right to start creating your first IAM User.
@@ -103,7 +101,7 @@ Click the orange **Create user** button in the upper right to start creating you
 
 This is the most critical step in creating an IAM User. Pay close attention to these settings:
 
-![04-create-iam-user.png](media:f7b8afa6-c795-4ae8-91b2-d1d315e62b9b)
+![04-create-iam-user.png](./img/02-Create-IAM-User/02-Create-IAM-User-4.png)
 
 ### User name
 
@@ -163,7 +161,7 @@ Once everything is configured, click **Next** to proceed.
 
 This step determines what your IAM User is allowed to do.
 
-![05-create-iam-user.png](media:a62e4ad1-a720-49be-a8d0-065fafae3bc5)
+![05-create-iam-user.png](./img/02-Create-IAM-User/02-Create-IAM-User-5.png)
 
 ### How Permissions Work
 
@@ -196,7 +194,7 @@ Once you're done, click **Next** to continue.
 
 This step lets you review all your settings before finalizing.
 
-![06-create-iam-user.png](media:0954b7e3-6f05-454e-a955-422c7010dcd1)
+![06-create-iam-user.png](./img/02-Create-IAM-User/02-Create-IAM-User-6.png)
 Verify the following:
 
 - **User name**: The username you chose (e.g., john.doe)
@@ -210,7 +208,7 @@ Once everything looks good, click the **Create user** button.
 
 After the user is created, you'll see a green success banner along with Console sign-in details.
 
-![07-create-iam-user.png](media:b93fbfde-e79f-4780-baf3-1dba969a0fed)
+![07-create-iam-user.png](./img/02-Create-IAM-User/02-Create-IAM-User-7.png)
 **The information on this page is critical — save it immediately!**
 
 You'll see:
@@ -235,7 +233,7 @@ Once saved, click **Return to users list** to go back.
 
 Finally, let's cover an important safety net: what to do if you forget your IAM User password.
 
-![08-create-iam-user.png](media:33b43a00-85f0-4fa1-8338-f812a93e98f3)
+![08-create-iam-user.png](./img/02-Create-IAM-User/02-Create-IAM-User-8.png)
 In the Users list, click the username you just created (e.g., john.doe) to open the user detail page.
 
 You'll see several tabs: Permissions, Groups, Tags, **Security credentials**, and Last Accessed.
