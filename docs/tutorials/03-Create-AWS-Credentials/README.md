@@ -121,13 +121,13 @@ You need to do two things right now:
 2. Click the red **+** button in the bottom-right corner and select the **Password** type
 3. Fill in the following:
 
-| Field<br> | What to Enter<br> |
+| Field | What to Enter |
 | --- | --- |
-| **Name**<br> | `` AWS IAM - bedrock-api-user Access Key `` (or your username)<br> |
-| **URL**<br> | `` https://console.aws.amazon.com ``<br> |
-| **Username**<br> | Paste your **Access Key ID**<br> |
-| **Password**<br> | Paste your **Secret Access Key**<br> |
-| **Notes**<br> | Add reference notes (see example below)<br> |
+| **Name** | `` AWS IAM - bedrock-api-user Access Key `` (or your username) |
+| **URL** | `` https://console.aws.amazon.com `` |
+| **Username** | Paste your **Access Key ID** |
+| **Password** | Paste your **Secret Access Key** |
+| **Notes** | Add reference notes (see example below) |
 **Notes example:**
 
 ```
