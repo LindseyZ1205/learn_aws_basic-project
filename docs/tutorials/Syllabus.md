@@ -6,4 +6,4 @@ Break through the "no experience, no job" catch-22 by creating your AWS Business
 
 ## 02-Create-IAM-User
 
-Build security foundations by replacing your vulnerable Root Account with an IAM User for daily work. Understand AWS Console layout, learn IAM concepts (Identity and Access Management), and configure an IAM User with AdministratorAccess permissions. After completion, you'll have a secure working account, know why Root Accounts must be protected, and understand industry-standard security practices.
+Master AWS security fundamentals by creating a dedicated IAM User for daily work instead of using the dangerous Root Account. Learn the AWS Console layout, understand IAM's Identity and Access Management system, configure permissions with AdministratorAccess policy, and know how to reset forgotten passwords. After completion, you'll operate with proper security practices and enterprise-standard user naming conventions.
